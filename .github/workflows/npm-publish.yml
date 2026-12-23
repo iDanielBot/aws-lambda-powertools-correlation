@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: 'https://npmjs.org'
+          registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
       - name: Sync package.json version with Release Tag
         run: |
