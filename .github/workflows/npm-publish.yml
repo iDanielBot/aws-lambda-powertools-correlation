@@ -22,14 +22,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write # Required for npm Trusted Publishing (OIDC) & provenance
-      contents: read
+      contents: write # Required to commit the bumped package.json back to main
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: 'https://registry.npmjs.org/'
+          registry-url: 'https://npmjs.org'
           cache: 'npm'
+      - name: Sync package.json version with Release Tag
+        run: |
+          TAG_VERSION=${GITHUB_REF_NAME#v}
+          npm version $TAG_VERSION --no-git-tag-version
       - run: npm ci
       - run: npm run build --if-present
       - run: npm publish --provenance --access public
+      - name: Commit updated package.json back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: bump version to ${{ github.ref_name }} [skip ci]" || exit 0
+          git push
