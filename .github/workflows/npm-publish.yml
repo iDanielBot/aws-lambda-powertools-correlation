@@ -35,7 +35,7 @@ jobs:
       - name: Sync package.json version with Release Tag
         run: |
           TAG_VERSION=${GITHUB_REF_NAME#v}
-          npm version $TAG_VERSION --no-git-tag-version
+          npm version $TAG_VERSION --no-git-tag-version --allow-same-version
       - run: npm ci
       - run: npm run build --if-present
       - run: npm publish --provenance --access public
